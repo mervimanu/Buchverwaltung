@@ -20,9 +20,16 @@ public class BuchController {
         this.validierung = validierung;
     }
 
-    public void starten() {
-        throw new UnsupportedOperationException("TODO");
-    }
+    
+public void starten() {
+
+    ansicht.controllerVerbinden(this);
+
+    listeAktualisieren();
+
+    ansicht.setVisible(true);
+}
+
 
     public void listeAktualisieren() {
         throw new UnsupportedOperationException("TODO");
