@@ -90,3 +90,4 @@ public class BuchlistenModell {
 }
  return maxId + 1;
     }
+}
