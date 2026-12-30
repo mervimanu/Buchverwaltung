@@ -9,6 +9,8 @@ import java.util.Optional;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.ArrayList;
+import java.util.Comparator;
 
 /**
  * Koordiniert Benutzeraktionen; enthaelt keine Swing-Komponenten und kein
@@ -35,9 +37,35 @@ public class BuchController {
         ansicht.setVisible(true);
     }
 
-    public void listeAktualisieren() {
-        ansicht.buecherAnzeigen(modell.getBuecher());
+   public void listeAktualisieren() {
+
+    List<Buch> buecher = new ArrayList<>(modell.getBuecher());
+
+    switch (ansicht.getSortierKriterium()) {
+
+        case "Titel (A-Z)":
+            buecher.sort(Comparator.comparing(
+                    Buch::getTitel, String.CASE_INSENSITIVE_ORDER));
+            break;
+
+        case "Autor":
+            buecher.sort(Comparator.comparing(
+                    Buch::getAutor, String.CASE_INSENSITIVE_ORDER));
+            break;
+
+        case "Erscheinungsjahr":
+            buecher.sort(Comparator.comparingInt(
+                    Buch::getErscheinungsjahr));
+            break;
+
+        case "Preis":
+            buecher.sort(Comparator.comparingDouble(
+                    Buch::getPreis));
+            break;
     }
+
+    ansicht.buecherAnzeigen(buecher);
+}
 
     public void auswahlGeaendert() {
         Optional<Buch> auswahl = ansicht.ausgewaehltesBuch();

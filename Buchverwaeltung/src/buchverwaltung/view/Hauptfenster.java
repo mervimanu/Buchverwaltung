@@ -17,6 +17,8 @@ import javax.swing.JPanel;
 import java.awt.FlowLayout;
 import javax.swing.JOptionPane;
 import javax.swing.JFileChooser;
+import javax.swing.JComboBox;
+import javax.swing.JLabel;
 /** Swing-Ansicht mit Titelliste, Formular und Schaltflaechen fuer die sechs Anwendungsfaelle. */
 public class Hauptfenster extends JFrame {
     private JList<Buch> buchListe;
@@ -27,6 +29,7 @@ public class Hauptfenster extends JFrame {
     private JButton loeschenButton;
     private JButton speichernButton;
     private JButton ladenButton;
+    private JComboBox<String> sortierBox;
 
 
     public Hauptfenster() {
@@ -35,6 +38,22 @@ public class Hauptfenster extends JFrame {
     setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
     setLocationRelativeTo(null);
     setLayout(new BorderLayout());
+    // Sortierfunktion vorbereiten
+String[] sortierOptionen = {
+    "Titel (A-Z)",
+    "Autor (A-Z)",
+    "Erscheinungsjahr",
+    "Preis"
+};
+
+sortierBox = new JComboBox<>(sortierOptionen);
+
+JPanel sortierPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+
+sortierPanel.add(new JLabel("Sortieren nach:"));
+sortierPanel.add(sortierBox);
+
+add(sortierPanel, BorderLayout.NORTH);
 
     // Bücherliste initialisieren
     listenModell = new DefaultListModel<>();
@@ -75,6 +94,8 @@ add(buttonPanel, BorderLayout.SOUTH);
     /** Schaltflaechen und Listenauswahl mit den Methoden des Controllers verbinden. */
     
 public void controllerVerbinden(BuchController controller) {
+    sortierBox.addActionListener(
+        e -> controller.listeAktualisieren());
 
     hinzufuegenButton.addActionListener(
             e -> controller.buchHinzufuegen());
@@ -109,7 +130,10 @@ public void controllerVerbinden(BuchController controller) {
        
 public Optional<Buch> ausgewaehltesBuch() {
     return Optional.ofNullable(buchListe.getSelectedValue());
-}   
+}  
+public String getSortierKriterium() {
+    return (String) sortierBox.getSelectedItem();
+}
 public Buch eingabenLesen(int buchId) {
     return formular.eingabenLesen(buchId);
 }
