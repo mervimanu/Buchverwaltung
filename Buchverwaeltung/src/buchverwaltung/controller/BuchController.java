@@ -20,6 +20,7 @@ public class BuchController {
     private final Hauptfenster ansicht;
     private final DateiVerwaltung dateiVerwaltung;
     private final BuchValidierung validierung;
+    private String aktuellerSuchbegriff = "";
 
     public BuchController(BuchlistenModell modell, Hauptfenster ansicht,
             DateiVerwaltung dateiVerwaltung, BuchValidierung validierung) {
@@ -36,8 +37,15 @@ public class BuchController {
     }
 
     public void listeAktualisieren() {
-        ansicht.buecherAnzeigen(modell.getBuecher());
+            ansicht.buecherAnzeigen(
+        modell.buecherSuchen(aktuellerSuchbegriff)
+    );
     }
+    /** Bücher nach Titel oder Autor suchen. */
+public void buecherSuchen(String suchbegriff) {
+     aktuellerSuchbegriff = suchbegriff;
+    listeAktualisieren();
+}
 
     public void auswahlGeaendert() {
         Optional<Buch> auswahl = ansicht.ausgewaehltesBuch();
@@ -65,6 +73,7 @@ public class BuchController {
             listeAktualisieren();
 
             ansicht.formularLeeren();
+            ansicht.erfolgAnzeigen("Das Buch wurde erfolgreich hinzugefügt.");
 
         } catch (IllegalArgumentException e) {
             ansicht.fehlerAnzeigen(e.getMessage());
@@ -94,6 +103,7 @@ public class BuchController {
             listeAktualisieren();
 
             ansicht.formularLeeren();
+            ansicht.erfolgAnzeigen("Das Buch wurde erfolgreich bearbeitet.");
 
         } catch (IllegalArgumentException e) {
             ansicht.fehlerAnzeigen(e.getMessage());
@@ -108,7 +118,9 @@ public class BuchController {
                 ansicht.fehlerAnzeigen("Bitte wählen Sie ein Buch aus.");
                 return;
             }
-
+            if (!ansicht.loeschenBestaetigen(auswahl.get().getTitel())) {
+    return;
+}
             int buchId = auswahl.get().getBuchId();
 
             modell.buchEntfernen(buchId);
@@ -116,6 +128,7 @@ public class BuchController {
             listeAktualisieren();
 
             ansicht.formularLeeren();
+            ansicht.erfolgAnzeigen("Das Buch wurde erfolgreich gelöscht.");
 
         } catch (IllegalArgumentException e) {
             ansicht.fehlerAnzeigen(e.getMessage());
@@ -135,7 +148,7 @@ public class BuchController {
 
         try {
             dateiVerwaltung.speichern(datei.get(), modell.getBuecher());
-
+          ansicht.erfolgAnzeigen("Die Bücher wurden erfolgreich gespeichert."); 
         } catch (IOException e) {
             ansicht.fehlerAnzeigen(e.getMessage());
         }
@@ -165,6 +178,7 @@ public class BuchController {
             listeAktualisieren();
 
             ansicht.formularLeeren();
+            ansicht.erfolgAnzeigen("Die Bücher wurden erfolgreich geladen.");
 
         } catch (IOException | IllegalArgumentException e) {
             ansicht.fehlerAnzeigen(e.getMessage());

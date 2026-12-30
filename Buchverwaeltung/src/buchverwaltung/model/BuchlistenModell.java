@@ -64,7 +64,31 @@ public class BuchlistenModell {
         return new ArrayList<>(buecher);
 
     }
+    /** Bücher nach Titel oder Autor suchen. */
+public List<Buch> buecherSuchen(String suchbegriff) {
 
+    List<Buch> ergebnis = new ArrayList<>();
+
+    if (suchbegriff == null || suchbegriff.isBlank()) {
+        return getBuecher();
+    }
+
+    String suche = suchbegriff.trim().toLowerCase(java.util.Locale.ROOT);
+
+    for (Buch buch : buecher) {
+
+        if ((buch.getTitel() != null &&
+             buch.getTitel().toLowerCase(java.util.Locale.ROOT).contains(suche))
+            ||
+            (buch.getAutor() != null &&
+             buch.getAutor().toLowerCase(java.util.Locale.ROOT).contains(suche))) {
+
+            ergebnis.add(buch);
+        }
+    }
+
+    return ergebnis;
+}
     /** Sammlung nach vollstaendigem Laden und erfolgreicher Pruefung ersetzen. */
     public void buecherErsetzen(List<Buch> neueBuecher) {
         if (neueBuecher == null) {
